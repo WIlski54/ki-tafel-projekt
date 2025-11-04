@@ -24,7 +24,7 @@
         Warte auf Eingabe...
     </div>
 
-    <script>
+  <script>
         // JavaScript, das die Verbindung zum Backend herstellt
         
         // 1. Elemente "greifen"
@@ -35,15 +35,23 @@
         // 2. Event-Listener auf den Knopf legen
         sendButton.addEventListener('click', async () => {
             
-            // (Für später: Hier nehmen wir den Text des Nutzers)
-            // const question = userInput.value;
+            const question = userInput.value;
+            if (!question) {
+                alert("Bitte gib eine Frage ein.");
+                return;
+            }
             
-            responseContainer.textContent = "Lade..."; // Feedback für den Nutzer
+            responseContainer.innerHTML = "KI denkt nach und sucht... 🧠"; // Feedback für den Nutzer
 
             try {
-                // 3. Unser Backend ansprechen!
-                // Wir rufen /api/test auf (noch fest codiert)
-                const response = await fetch('/api/test'); 
+                // 3. Unser NEUES Backend ansprechen!
+                const response = await fetch('/api/ask', {
+                    method: 'POST', // Wir senden Daten, also POST
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ question: question }) // Die Frage als JSON senden
+                }); 
                 
                 if (!response.ok) {
                     throw new Error('Server-Antwort war nicht ok.');
@@ -52,12 +60,33 @@
                 // 4. Die JSON-Antwort verarbeiten
                 const data = await response.json();
                 
-                // 5. Die Antwort auf der Seite anzeigen
-                responseContainer.textContent = data.message;
+                // 5. Die Antwort auf der Seite anzeigen (NEU)
+                let htmlOutput = "";
+                
+                // Text-Antwort
+                htmlOutput += `<p>${data.text}</p>`;
+                
+                // Bild-Antwort, falls eine URL da ist
+                if (data.imageUrl) {
+                    // Erstelle ein Bild-Tag
+                    htmlOutput += `<img src="${data.imageUrl}" alt="Suchergebnis von Google" style="max-width: 100%; border: 1px solid #ddd;">`;
+                } else {
+                    htmlOutput += `<p>(Kein passendes Bild gefunden)</p>`;
+                }
+                
+                responseContainer.innerHTML = htmlOutput;
+                userInput.value = ""; // Eingabefeld leeren
 
             } catch (error) {
                 console.error('Fehler beim Abrufen:', error);
-                responseContainer.textContent = "Ein Fehler ist aufgetreten.";
+                responseContainer.textContent = "Ein Fehler ist aufgetreten. (Siehe Konsole)";
+            }
+        });
+        
+        // Bonus: Auf "Enter" drücken
+        userInput.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                sendButton.click();
             }
         });
     </script>
