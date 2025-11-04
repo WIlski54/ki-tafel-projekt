@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KI Tafel</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 20px auto; padding: 0 15px; }
+        #response-container { margin-top: 20px; padding: 10px; border: 1px solid #ccc; background: #f9f9f9; }
+        input { width: 70%; padding: 8px; }
+        button { padding: 8px; }
+    </style>
+</head>
+<body>
+    <h1>Digitale KI-Tafel</h1>
+    
+    <p>Stell deine Frage an die KI:</p>
+    <div>
+        <input type="text" id="user-input" placeholder="z.B. Wie sieht ein Erlenmeyerkolben aus?">
+        <button id="send-button">Fragen</button>
+    </div>
+
+    <div id="response-container">
+        Warte auf Eingabe...
+    </div>
+
+    <script>
+        // JavaScript, das die Verbindung zum Backend herstellt
+        
+        // 1. Elemente "greifen"
+        const sendButton = document.getElementById('send-button');
+        const userInput = document.getElementById('user-input');
+        const responseContainer = document.getElementById('response-container');
+
+        // 2. Event-Listener auf den Knopf legen
+        sendButton.addEventListener('click', async () => {
+            
+            // (Für später: Hier nehmen wir den Text des Nutzers)
+            // const question = userInput.value;
+            
+            responseContainer.textContent = "Lade..."; // Feedback für den Nutzer
+
+            try {
+                // 3. Unser Backend ansprechen!
+                // Wir rufen /api/test auf (noch fest codiert)
+                const response = await fetch('/api/test'); 
+                
+                if (!response.ok) {
+                    throw new Error('Server-Antwort war nicht ok.');
+                }
+                
+                // 4. Die JSON-Antwort verarbeiten
+                const data = await response.json();
+                
+                // 5. Die Antwort auf der Seite anzeigen
+                responseContainer.textContent = data.message;
+
+            } catch (error) {
+                console.error('Fehler beim Abrufen:', error);
+                responseContainer.textContent = "Ein Fehler ist aufgetreten.";
+            }
+        });
+    </script>
+</body>
+</html>
