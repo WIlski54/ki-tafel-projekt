@@ -1,0 +1,7 @@
+# Python
+venv/
+*.pyc
+__pycache__/
+
+# Geheime Dateien
+.env
